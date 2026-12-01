@@ -14,7 +14,7 @@
 
 | Day | Puzzle | Part 1 | Part 2 | Solution |
 |:---:|:-------|:------:|:------:|:--------:|
-| 1  | [Day 1](https://adventofcode.com/2026/day/1)   | ⬜ | ⬜ | — |
+| 1  | [Day 1](https://adventofcode.com/2026/day/1)   | ⭐️ | ⬜ | [Day01.swift](Sources/Day01.swift) |
 | 2  | [Day 2](https://adventofcode.com/2026/day/2)   | ⬜ | ⬜ | — |
 | 3  | [Day 3](https://adventofcode.com/2026/day/3)   | ⬜ | ⬜ | — |
 | 4  | [Day 4](https://adventofcode.com/2026/day/4)   | ⬜ | ⬜ | — |
