@@ -26,7 +26,6 @@ struct Day01: AdventDay {
     // Sort by number of occurrences
     let sortedValues = sortCounts(counts)
     // Multiply the 3 most frequent values
-    
     let result = sortedValues
       .prefix(upTo: 3) // First 3 values
       .reduce(1, *)
@@ -36,8 +35,18 @@ struct Day01: AdventDay {
   
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    // Sum the maximum entries in each set of data
-    0
+    // Find the top 3 least common values and return their product
+    
+    // Dictionary of [Value: Count]
+    let counts = countValues(entities)
+    // Sort by number of occurrences
+    let sortedValues = sortCounts(counts)
+    // Multiply the 3 least frequent values
+    let result = sortedValues
+      .suffix(3) // Last 3 values
+      .reduce(1, *)
+    
+    return result
   }
   
   // MARK: - Functions
