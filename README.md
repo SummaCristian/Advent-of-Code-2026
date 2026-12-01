@@ -1,89 +1,45 @@
-# Advent of Code Swift Starter Project
+<div align="center">
+  <img src="header_img.webp" alt="Christmas tree" height="300">
 
-[![Language](https://img.shields.io/badge/language-Swift-red.svg)](https://swift.org)
+  <h1>Advent of Code 2026</h1>
 
-Daily programming puzzles at [Advent of Code](<https://adventofcode.com/>), by
-[Eric Wastl](<http://was.tl/>). This is a small example starter project for
-building Advent of Code solutions.
+  <p>My solutions to <a href="https://adventofcode.com/2026">Advent of Code 2026</a>, written in Swift.</p>
 
-## Usage
+  <img src="https://img.shields.io/badge/Language-Swift-F05138?logo=swift&logoColor=white" alt="Language: Swift">
+  <img src="https://img.shields.io/badge/Status-In%20progress-blue" alt="Status: in progress">
+  <img src="https://img.shields.io/badge/%E2%AD%90%20Stars-0%2F24-yellow" alt="Stars: 0 of 24">
+</div>
 
-Swift comes with Xcode, or you can [install it](https://www.swift.org/install/)
-on a supported macOS, Linux, or Windows platform. 
+## Progress
 
-If you're using Xcode, you can open this project by choosing File / Open and
-select the parent directory. 
+| Day | Puzzle | Part 1 | Part 2 | Solution |
+|:---:|:-------|:------:|:------:|:--------:|
+| 1  | [Day 1](https://adventofcode.com/2026/day/1)   | ⬜ | ⬜ | — |
+| 2  | [Day 2](https://adventofcode.com/2026/day/2)   | ⬜ | ⬜ | — |
+| 3  | [Day 3](https://adventofcode.com/2026/day/3)   | ⬜ | ⬜ | — |
+| 4  | [Day 4](https://adventofcode.com/2026/day/4)   | ⬜ | ⬜ | — |
+| 5  | [Day 5](https://adventofcode.com/2026/day/5)   | ⬜ | ⬜ | — |
+| 6  | [Day 6](https://adventofcode.com/2026/day/6)   | ⬜ | ⬜ | — |
+| 7  | [Day 7](https://adventofcode.com/2026/day/7)   | ⬜ | ⬜ | — |
+| 8  | [Day 8](https://adventofcode.com/2026/day/8)   | ⬜ | ⬜ | — |
+| 9  | [Day 9](https://adventofcode.com/2026/day/9)   | ⬜ | ⬜ | — |
+| 10 | [Day 10](https://adventofcode.com/2026/day/10) | ⬜ | ⬜ | — |
+| 11 | [Day 11](https://adventofcode.com/2026/day/11) | ⬜ | ⬜ | — |
+| 12 | [Day 12](https://adventofcode.com/2026/day/12) | ⬜ | ⬜ | — |
 
-If you prefer the command line, you can run the test suite with `swift test`,
-and run the output with `swift run`.
+⭐ = solved · ⬜ = not solved yet
 
-If you're using Visual Studio Code to edit, you might find these Swift
-extensions useful:
-
-- [Swift](https://marketplace.visualstudio.com/items?itemName=swiftlang.swift-vscode)
-  (provides core language edit / debug / test features)
-- [apple-swift-format](https://marketplace.visualstudio.com/items?itemName=vknabel.vscode-apple-swift-format)
-  (supports the [swift-format](https://github.com/apple/swift-format) package)
-
-## Challenges
-
-The challenges assume three files (replace 00 with the day of the challenge).
-
-- `Sources/Data/Day00.txt`: the input data provided for the challenge
-- `Sources/Day00.swift`: the code to solve the challenge
-- `Tests/Day00.swift`: any unit tests that you want to include
-
-To start a new day's challenge, make a copy of these files, updating 00 to the 
-day number.
-
-```diff
-// Add each new day implementation to this array:
-let allChallenges: [any AdventDay] = [
--  Day00()
-+  Day00(),
-+  Day01(),
-]
-```
-
-Then implement part 1 and 2. The `AdventOfCode.swift` file controls which challenge
-is run with `swift run`. Add your new type to its `allChallenges` array. By default 
-it runs the most recent challenge.
-
-The `AdventOfCode.swift` file controls which day's challenge is run
-with `swift run`. By default that runs the most recent challenge in the package.
-
-To supply command line arguments use `swift run AdventOfCode`. For example,
-`swift run -c release AdventOfCode --benchmark 3` builds the binary with full
-optimizations, and benchmarks the challenge for day 3.
-
-## Linting and Formatting
-
-Challenge source code can be linted and formatted automatically using the
-included dependency on `swift-format`.
-
-Lint source code with the following command:
+## Running
 
 ```shell
-$ swift package lint-source-code
+swift run                                        # run the most recent day
+swift run -c release AdventOfCode --benchmark 3  # benchmark day 3 with optimizations
+swift test                                       # run the test suite
 ```
 
-Format source code with the following command:
+Each day lives in `Sources/DayXX.swift`, with its input in `Sources/Data/DayXX.txt` and tests in `Tests/DayXX.swift`.
 
-```shell
-$ swift package format-source-code
-Plugin ‘Format Source Code’ wants permission to write to the package directory.
-Stated reason: “This command formats the Swift source files”.
-Allow this plugin to write to the package directory? (yes/no)
-```
+## Credits
 
-To avoid the interactive prompt when formatting source code, use the 
-`--allow-writing-to-package-directory` flag.
- 
-```shell
-$ swift package format-source-code --allow-writing-to-package-directory
-```
-
-swift-format will use the built-in default style to lint and format code. A
-`.swift-format` configuration file can be used to customize the style used, see
-[Configuration](https://github.com/apple/swift-format/blob/main/Documentation/Configuration.md)
-for more details. 
+Puzzles by [Eric Wastl](https://was.tl/) at [Advent of Code](https://adventofcode.com/).
+This repository was bootstrapped from the [Swift AoC Starter Example](https://github.com/swiftlang/swift-aoc-starter-example). Many thanks to its authors for the template.
