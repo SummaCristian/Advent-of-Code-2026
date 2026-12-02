@@ -21,13 +21,19 @@ struct Day02: AdventDay {
 
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    // Sum the maximum entries in each set of data
-    0
+    // Start from RED
+    let start = WayPoint.red
+    
+    // Rearrange the instructions
+    let newInstructions = optimizeInstructions(instructions: instructions)
+    
+    // Return the total cost computed on these new instructions
+    return getTotalCost(from: start, instructions: newInstructions)
   }
 }
 
 // MARK: - Structs & Enums
-private enum WayPoint: Character, Identifiable {
+private enum WayPoint: Character, Identifiable, CaseIterable {
   var id: Self { self }
   
   case red = "r"
@@ -49,14 +55,29 @@ private enum WayPoint: Character, Identifiable {
     }
   }
   
+  /// Returns the previous element in the sequence, following the rule
+  var previous: WayPoint {
+    switch self {
+    case .red: .violet  // wrap-around
+    case .orange: .red
+    case .yellow: .orange
+    case .green: .yellow
+    case .blue: .green
+    case .violet: .blue
+    }
+  }
+  
   /// Returns the number of steps from the current WayPoint to the specified one
-  func getCost(until destination: WayPoint) -> Int {
+  func getCost(
+    until destination: WayPoint,
+    backwards: Bool = false
+  ) -> Int {
     // Skip itself
     var cost = 1
-    var cursor = self.next
+    var cursor = backwards ? self.previous : self.next
     
     while cursor != destination {
-      cursor = cursor.next
+      cursor = backwards ? cursor.previous : cursor.next
       cost += 1
     }
     
@@ -81,4 +102,29 @@ fileprivate func getTotalCost(
   }
   
   return cost
+}
+
+/// Returns an optimized version of the instructions list that maximises the total step cost
+fileprivate func optimizeInstructions(instructions old: [WayPoint]) -> [WayPoint] {
+  var new: [WayPoint] = []
+  // Map all the WayPoints
+  var counts = Dictionary(
+    grouping: old, by: { $0 })
+    .mapValues(\.count)
+  
+  // The most optimal way to maximize the cost is to jump
+  // to the same color (cost 6), then when not possible,
+  // to jump to the 'previous' color in the sequence (cost 5) or
+  // the previous one etc until not possible anymore.
+  
+  var cursor = WayPoint.red
+  
+  // Walk backwards through the sequence, and add as many of each WayPoint as there are inside the instructions.
+  // The final instructions, starting from R, should look something like 'R*V*B*G*Y*O*'
+  for _ in WayPoint.allCases {
+    new += Array(repeating: cursor, count: counts[cursor, default: 0])
+    cursor = cursor.previous
+  }
+  
+  return new
 }
