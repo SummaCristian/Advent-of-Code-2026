@@ -22,7 +22,7 @@ struct Day03: AdventDay {
 
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    return 0
+    return countSquares(map, allowRotation: true)
   }
   
   // MARK: - Structs & Enums
@@ -36,7 +36,7 @@ struct Day03: AdventDay {
   // MARK: - Functions
   
   /// Returns the number of squares of trees found in the map
-  private func countSquares(_ map: [[CellType]]) -> Int {
+  private func countSquares(_ map: [[CellType]], allowRotation: Bool = false) -> Int {
     var count = 0
     
     /// Scan the whole map starting from the top-left corner and looking towards
@@ -50,7 +50,7 @@ struct Day03: AdventDay {
     for x in 0..<map.count {
       for y in 0..<map[x].count {
         if map[x][y] == .tree {
-          count += checkCell(x: x, y: y, in: map)
+          count += checkCell(x: x, y: y, in: map, allowRotation: allowRotation)
         }
       }
     }
@@ -59,23 +59,30 @@ struct Day03: AdventDay {
   }
   
   /// Returns the number of squares of trees the specified Cell is the top-left corner of
-  func checkCell(x: Int, y: Int, in map: [[CellType]]) -> Int {
+  func checkCell(x: Int, y: Int, in map: [[CellType]], allowRotation: Bool = false) -> Int {
     var count = 0
     
     guard x < map.count, y < map[x].count, map[x][y] == .tree else { return count }
     
-    /// To check if a tree is part of a square , scan from x to the end of the row and from y to the end of the column,
-    /// looking for pairs of trees in coordinates (x1, y2) and (x2, y1). Only then we can look at (x2, y2) to check for the final square.
-    /// Since we need SQUARES, so equal length on all sides, we need to check if the increments are the same
-    var row = x+1
-    var column = y+1
-    while (row < map.count && column < map[x].count) {
-      if map[x][column] == .tree, map[row][y] == .tree, map[row][column] == .tree {
-        count += 1
+    /// We can consider the side of the square as a vector, with two components x and y representing the
+    /// amount of travel in each axis.
+    /// We can then look for matching trees once we have a pair by rotating the vector.
+    /// For PART 1 we can simply rotate it in 90 degrees steps, while for the PART 2 case we rotate it freely.
+    
+    // rotX == 0 is the non-rotated case, the only one allowed in part 1
+    let maxRotX = allowRotation ? y : 0
+
+    for rotX in 0...maxRotX {
+      let maxRotY = min(map[x].count - 1 - y, map.count - 1 - x - rotX)
+      guard maxRotY >= 1 else { continue }
+
+      for rotY in 1...maxRotY {
+        if map[x + rotX][y + rotY] == .tree,
+           map[x + rotY][y - rotX] == .tree,
+           map[x + rotX + rotY][y + rotY - rotX] == .tree {
+          count += 1
+        }
       }
-      
-      row += 1
-      column += 1
     }
     
     return count
