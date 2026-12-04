@@ -10,6 +10,18 @@ struct Day04: AdventDay {
       barCode.map { Color(rawValue: $0) }
     }
   }
+  
+  /// All the Barcodes merged into one
+  private var barCode: [Color?] {
+    let strings = data.split(separator: "\n")
+    
+    var singleCode = ""
+    for string in strings {
+      singleCode += string
+    }
+    
+    return singleCode.map { Color(rawValue: $0) }
+  }
 
   // Replace this with your solution for the first part of the day's challenge.
   func part1() -> Any {
@@ -18,7 +30,6 @@ struct Day04: AdventDay {
     
     for barCode in codes {
       instructionCount += getMinNumberOfInstructions(for: barCode)
-      print(getMinNumberOfInstructions(for: barCode))
     }
     
     return instructionCount
@@ -26,7 +37,9 @@ struct Day04: AdventDay {
 
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    return 0
+    let code = barCode
+    
+    return getMinNumberOfInstructions(for: code)
   }
   
   // MARK: - Structs & Enums
