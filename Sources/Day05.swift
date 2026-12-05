@@ -51,20 +51,6 @@ struct Day05: AdventDay {
       return nil
     }
     
-    /// An enum defining the ways the ButtonType interacts with the value
-    enum ButtonEffect {
-      case undefined, increasing, decreasing
-    }
-    
-    /// The effect the button has on the value
-    var effect: ButtonEffect {
-      switch self {
-      case .append(_), .multiply(_): .increasing
-      case .divide(_), .backspace: .decreasing
-      case .replace(_, _), .octal: .undefined
-      }
-    }
-    
     /// An enum containing the Regex definitions of each ButtonType in text,
     /// used to create the ButtonType instances at parsing time
     private enum ButtonTypeString: CaseIterable {
