@@ -12,7 +12,7 @@ struct Day05: AdventDay {
   // Replace this with your solution for the first part of the day's challenge.
   func part1() -> Any {
     // Run the simulation for up to 3 steps
-    let results = runSimulations(buttons, steps: 3)
+    let results = runSimulations(steps: 3)
     
     // Return the sum of all the unique results
     return results.reduce(0, +)
@@ -20,7 +20,11 @@ struct Day05: AdventDay {
 
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    return 0
+    // Run the simulation for up to 3 steps
+    let results = runSimulations(maxDigits: 4)
+    
+    // Return the sum of all the unique results
+    return results.reduce(0, +)
   }
   
   // MARK: - Structs & Enums
@@ -45,6 +49,20 @@ struct Day05: AdventDay {
       
       // No match
       return nil
+    }
+    
+    /// An enum defining the ways the ButtonType interacts with the value
+    enum ButtonEffect {
+      case undefined, increasing, decreasing
+    }
+    
+    /// The effect the button has on the value
+    var effect: ButtonEffect {
+      switch self {
+      case .append(_), .multiply(_): .increasing
+      case .divide(_), .backspace: .decreasing
+      case .replace(_, _), .octal: .undefined
+      }
     }
     
     /// An enum containing the Regex definitions of each ButtonType in text,
@@ -121,34 +139,41 @@ struct Day05: AdventDay {
   /// Returns the set of all results obtainable by running all
   /// combinations of button presses from 0 to the number of
   /// presses passed as parameter
-  private func runSimulations(_ buttons: [ButtonType], steps: Int) -> Set<Int> {
-    var results = Set<Int>()
+  private func runSimulations(
+    steps: Int = .max,
+    maxDigits: Int = .max
+  ) -> Set<Int> {
+    let buttons = buttons
     
-    func runStep(value: Int, step: Int, stopsAtStep: Int) -> Void {
-      // Exit condition
-      if step > stopsAtStep { return }
-      
-      for button in buttons {
-        let newValue = button.press(value: value)
-        
-        // Store the new value
-        results.insert(newValue)
-        
-        runStep(
-          value: newValue,
-          step: step + 1,
-          stopsAtStep: stopsAtStep
-        )
+    var results: Set<Int> = [0]
+    // Values first reached in the last step
+    var frontier = [0]
+    var step = 0
+
+    // Continue exploring until there are combinations to
+    // check and the number of steps doesn't exceed the maximum
+    while !frontier.isEmpty && step < steps {
+      var next: [Int] = []
+
+      for value in frontier {
+        // Simulate all combinations
+        for button in buttons {
+          let newValue = button.press(value: value)
+
+          // if it exceeds the maxDigits the value is not changed
+          guard String(newValue).count <= maxDigits else { continue }
+
+          // Only expand values we haven't seen before
+          if results.insert(newValue).inserted {
+            next.append(newValue)
+          }
+        }
       }
-      
+
+      frontier = next
+      step += 1
     }
-    
-    // Add the initial element 0
-    results.insert(0)
-    
-    // Run the simulation starting from any of the buttons
-    runStep(value: 0, step: 1, stopsAtStep: steps)
-    
+  
     return results
   }
 }
