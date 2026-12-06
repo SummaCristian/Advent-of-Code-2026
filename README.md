@@ -19,7 +19,7 @@
 | 3  | [Day 3](https://adventofcode.com/2026/day/3)   | ⭐️ | ⭐️ | [Day03.swift](Sources/Day03.swift) |
 | 4  | [Day 4](https://adventofcode.com/2026/day/4)   | ⭐️ | ⭐️ | [Day04.swift](Sources/Day04.swift) |
 | 5  | [Day 5](https://adventofcode.com/2026/day/5)   | ⭐️ | ⭐️ | [Day05.swift](Sources/Day05.swift) |
-| 6  | [Day 6](https://adventofcode.com/2026/day/6)   | ⬜ | ⬜ | — |
+| 6  | [Day 6](https://adventofcode.com/2026/day/6)   | ⬜ | ⬜ | [Day06.swift](Sources/Day06.swift) |
 | 7  | [Day 7](https://adventofcode.com/2026/day/7)   | ⬜ | ⬜ | — |
 | 8  | [Day 8](https://adventofcode.com/2026/day/8)   | ⬜ | ⬜ | — |
 | 9  | [Day 9](https://adventofcode.com/2026/day/9)   | ⬜ | ⬜ | — |
