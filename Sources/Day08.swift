@@ -31,7 +31,13 @@ struct Day08: AdventDay {
 
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    return 0
+    let generator = passwordGenerator
+    
+    let constant = 100000000000000
+    
+    let actualGenerator = PasswordGenerator(seed: generator.seed, start: generator.start + constant, length: generator.length)
+    
+    return actualGenerator.generatePassword()
   }
   
   // MARK: - Structs and Enums
@@ -47,23 +53,38 @@ struct Day08: AdventDay {
     
     /// Generate and returns the password
     func generatePassword() -> String {
-      // Compute the minimum length in order to retrieve the password
-      let minLength = start + length
-      let startIndex = start - 1
       
-      var password = seed
-      
-      var step = 0
-      while password.count < minLength {
-        step += 1
+      /// Returns which of the characters from the seed is found in the given position
+      func getCharacter(at position: Int) -> Character {
+        guard position >= 0 else { return seed.first ?? "?" }
+        // Exit condition
+        if position <= seed.count { return seed.dropFirst(position - 1).first ?? "?" }
         
-        // Read the N letters from the Nth position, accounting for the index-from-0
-        let sequence = password.dropFirst(step - 1).prefix(step)
-        // Reverse it and attach it at the end of the password
-        password += sequence.reversed()
+        // Find which step produced that character
+        let d = position - seed.count
+        var step = Int((Double(2 * d)).squareRoot())
+        // Fix rounding issues
+        while step * (step + 1) / 2 < d { step += 1 }
+        while step * (step - 1) / 2 >= d { step -= 1 }
+        
+        let k = d - step * (step - 1) / 2
+        
+        // Since the current position is outside of seed, run the function
+        // recursively to find that character.
+        // Continue until the index lands inside the seed.
+        return getCharacter(at: 2 * step - k)
       }
       
-      return String(password.dropFirst(startIndex).prefix(length))
+      var password = ""
+      
+      // Find out each character individually
+      for i in 0..<length {
+        let index = start + i
+        
+        password += String(getCharacter(at: index))
+      }
+      
+      return password
     }
   }
 }
