@@ -12,21 +12,58 @@ struct Day08: AdventDay {
   var data: String
 
   // Splits input data into its component parts and convert from string.
-  var entities: [[Int]] {
-    data.split(separator: "\n\n").map {
-      $0.split(separator: "\n").compactMap { Int($0) }
-    }
+  private var passwordGenerator: PasswordGenerator {
+    let lines = data.split(separator: "\n")
+    
+    let seed = lines.first?.split(maxSplits: 2, whereSeparator: \.isWhitespace)[1]
+    let start = Int(lines[1].split(maxSplits: 3, whereSeparator: \.isWhitespace)[2])
+    let length = Int(lines[2].split(maxSplits: 3, whereSeparator: \.isWhitespace)[2])
+    
+    return PasswordGenerator(seed: String(seed ?? ""), start: start ?? 0, length: length ?? 0)
   }
 
   // Replace this with your solution for the first part of the day's challenge.
   func part1() -> Any {
-    // Calculate the sum of the first set of input data
-    entities.first?.reduce(0, +) ?? 0
+    let generator = passwordGenerator
+    
+    return generator.generatePassword()
   }
 
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    // Sum the maximum entries in each set of data
-    entities.map { $0.max() ?? 0 }.reduce(0, +)
+    return 0
+  }
+  
+  // MARK: - Structs and Enums
+  
+  /// A wrapper around the pass password word system
+  private struct PasswordGenerator {
+    /// The seed used to start the generation algorithm
+    let seed: String
+    /// The initial character of the password
+    let start: Int
+    /// The number of characters in the password
+    let length: Int
+    
+    /// Generate and returns the password
+    func generatePassword() -> String {
+      // Compute the minimum length in order to retrieve the password
+      let minLength = start + length
+      let startIndex = start - 1
+      
+      var password = seed
+      
+      var step = 0
+      while password.count < minLength {
+        step += 1
+        
+        // Read the N letters from the Nth position, accounting for the index-from-0
+        let sequence = password.dropFirst(step - 1).prefix(step)
+        // Reverse it and attach it at the end of the password
+        password += sequence.reversed()
+      }
+      
+      return String(password.dropFirst(startIndex).prefix(length))
+    }
   }
 }
