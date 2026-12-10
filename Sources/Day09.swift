@@ -20,16 +20,18 @@ struct Day09: AdventDay {
 
   // Replace this with your solution for the first part of the day's challenge.
   func part1() -> Any {
-    let mainboard = mainboard
-    
-    let solved = solveMainboard(mainboard)
-    
-    return getPrintingCost(for: solved)
+    var board = mainboard
+    _ = propagate(&board)
+    return getPrintingCost(for: board)
   }
 
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    return 0
+    let mainboard = mainboard
+    let total = mainboard.joined().filter { $0 != .obstruction }.count
+
+    guard let solved = solve(mainboard, total: total) else { return "no solution" }
+    return getPrintingCost(for: solved)
   }
   
   // MARK: Structs & Enums
@@ -56,6 +58,19 @@ struct Day09: AdventDay {
       case .topRightCorner: 7
       case .bottomLeftCorner: 11
       case .bottomRightCorner: 13
+      }
+    }
+    
+    /// The sides this tile connects to
+    var openings: Set<Direction> {
+      switch self {
+      case .vertical: [.up, .down]
+      case .horizontal: [.left, .right]
+      case .topLeftCorner: [.down, .right]
+      case .topRightCorner: [.down, .left]
+      case .bottomLeftCorner: [.up, .right]
+      case .bottomRightCorner: [.up, .left]
+      case .obstruction, .damaged: []
       }
     }
     
@@ -94,59 +109,138 @@ struct Day09: AdventDay {
     }
   }
   
+  /// The four sides of a tile
+  private enum Direction {
+    case up, down, left, right
+
+    /// The side facing back at this one
+    var opposite: Direction {
+      switch self {
+      case .up: .down
+      case .down: .up
+      case .left: .right
+      case .right: .left
+      }
+    }
+
+    /// How a row and column change when moving one tile in this direction
+    var delta: (row: Int, column: Int) {
+      switch self {
+      case .up: (row: -1, column: 0)
+      case .down: (row: 1, column: 0)
+      case .left: (row: 0, column: -1)
+      case .right: (row: 0, column: 1)
+      }
+    }
+  }
+  
   // MARK: Functions
   
-  /// Attempts to solve the mainboard and returns it after it can't add any more tiles
-  private func solveMainboard(_ board: [[TileType]]) -> [[TileType]] {
-    var result = board
-    
-    /// Returns true if the given tile is damaged
-    func isDamaged(x: Int, y: Int) -> Bool {
-      guard x >= 0, x < board.endIndex, y >= 0, y < board.first?.endIndex ?? 0 else { return false }
-      
-      return result[x][y] == .damaged
-    }
-    
-    func getPossibleTiles(x: Int, y: Int) -> [TileType] {
-      var tiles: [TileType] = []
-      
-      var top: TileType? = nil
-      var bottom: TileType? = nil
-      var left: TileType? = nil
-      var right: TileType? = nil
-      
-      if x > 0 { top = result[x-1][y] }
-      if x < board.endIndex - 1 { bottom = result[x+1][y] }
-      if y > 0 { left = result[x][y-1] }
-      if y < (board.first?.endIndex ?? 1) - 1 { right = result[x][y+1] }
-      
-      for type in TileType.allCases {
-        if type.canFitWithNeighbors(top: top, bottom: bottom, left: left, right: right) {
-          tiles.append(type)
-        }
-      }
-      
-      return tiles
-    }
-    
-    var changed = false
+  /// Part 1 logic: fills every cell that has exactly one candidate.
+  /// Returns false if a damaged cell has no candidate left (dead end).
+  private func propagate(_ board: inout [[TileType]]) -> Bool {
+    var changed: Bool
     repeat {
       changed = false
-      for row in 0..<board.endIndex {
-        for column in 0..<board[row].endIndex {
-          if !isDamaged(x: row, y: column) { continue }
-          let possibleTiles = getPossibleTiles(x: row, y: column)
-          if possibleTiles.count == 1 {
-            result[row][column] = possibleTiles.first!
+      for row in board.indices {
+        for column in board[row].indices where board[row][column] == .damaged {
+          let options = possibleTiles(in: board, x: row, y: column)
+          if options.isEmpty { return false }
+          if options.count == 1 {
+            board[row][column] = options[0]
             changed = true
           }
         }
       }
-      
-      
     } while changed
+    return true
+  }
+  
+  /// Returns all the tiles that can fit in the given slot, based on its neighbors
+  private func possibleTiles(in board: [[TileType]], x: Int, y: Int) -> [TileType] {
     
-    return result
+    /// Returns the tile at the given offset from the slot, or nil if it's outside the board
+    func tile(_ dx: Int, _ dy: Int) -> TileType? {
+      let r = x + dx, c = y + dy
+      guard board.indices.contains(r), board[r].indices.contains(c) else { return nil }
+      return board[r][c]
+    }
+
+    return TileType.allCases.filter {
+      $0.canFitWithNeighbors(top: tile(-1, 0), bottom: tile(1, 0), left: tile(0, -1), right: tile(0, 1))
+    }
+  }
+  
+  /// True if the placed traces already close a loop that doesn't cover all `total` tiles
+  private func hasPrematureLoop(_ board: [[TileType]], total: Int) -> Bool {
+    let width = board.first?.count ?? 0
+    /// Tiles already walked, stored as `row * width + column`
+    var visited = Set<Int>()
+
+    for row in board.indices {
+      for column in board[row].indices {
+        // Walk each trace once, starting along its first opening
+        guard !visited.contains(row * width + column),
+              var direction = board[row][column].openings.first else { continue }
+
+        var r = row, c = column
+        var length = 0
+
+        while true {
+          visited.insert(r * width + c)
+          length += 1
+
+          let nr = r + direction.delta.row
+          let nc = c + direction.delta.column
+          guard board.indices.contains(nr), board[nr].indices.contains(nc) else { break }
+
+          let next = board[nr][nc]
+          // Open end: the neighbor doesn't connect back to us
+          guard next.openings.contains(direction.opposite) else { break }
+
+          if nr == row && nc == column {
+            // Back at the start: closed loop, it's only valid if it goes through every tile
+            if length != total { return true }
+            break
+          }
+
+          // Keep going out of the side we didn't come from
+          direction = next.openings.first { $0 != direction.opposite }!
+          r = nr
+          c = nc
+        }
+      }
+    }
+    return false
+  }
+
+  /// Propagates, prunes, then guesses the most constrained damaged tile and recurses.
+  /// Returns nil if the board can't be completed (the caller backtracks).
+  private func solve(_ start: [[TileType]], total: Int) -> [[TileType]]? {
+    var board = start
+    guard propagate(&board), !hasPrematureLoop(board, total: total) else { return nil }
+
+    /// The damaged tile with the fewest candidates
+    var bestCell: (row: Int, column: Int, options: [TileType])? = nil
+    for row in board.indices {
+      for column in board[row].indices where board[row][column] == .damaged {
+        let options = possibleTiles(in: board, x: row, y: column)
+        if bestCell == nil || options.count < bestCell!.options.count {
+          bestCell = (row, column, options)
+        }
+      }
+    }
+
+    // Nothing damaged left: it's a single loop
+    guard let best = bestCell else { return board }
+
+    for tile in best.options {
+      // Try the guess on a copy, so a failed attempt is simply discarded
+      var attempt = board
+      attempt[best.row][best.column] = tile
+      if let solved = solve(attempt, total: total) { return solved }
+    }
+    return nil
   }
   
   /// Returns the total printing cost of the given board
