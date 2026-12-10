@@ -36,7 +36,13 @@ struct Day10: AdventDay {
 
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    return 0
+    let regions = regions
+    
+    let cost = regions
+      .compactMap { $0.robotShelterBCInstructions }
+      .reduce(1, *)
+    
+    return cost
   }
   
   // MARK: Structs & Enums
@@ -88,6 +94,20 @@ struct Day10: AdventDay {
       }
       
       return results
+    }
+    
+    /// Returns the minimum number of instructions in BROADCAST mode needed
+    /// to lead each robot to a shelter.
+    /// Return nil if the task can't be completed.
+    var robotShelterBCInstructions: Int? {
+      let pairs = robotShelterAssignments
+      
+      var dict: [Coordinates: Coordinates] = [:]
+      for p in pairs {
+        dict[robotCoords[p.key]] = shelterCoords[pairs[p.key, default: (shelterIdx: 0, cost: 0)].shelterIdx]
+      }
+      
+      return getBroadcastPathCost(pairs: dict)
     }
     
     init(from stringMap: [String]) {
@@ -184,6 +204,101 @@ struct Day10: AdventDay {
       }
 
       return getDistance(from: robot, to: shelter)
+    }
+    
+    /// Returns the cost in number of steps that it takes all the robots to reach the shelter in BROADCAST mode.
+    /// Returns nil if no instructions can be found.
+    private func getBroadcastPathCost(pairs: [Coordinates: Coordinates]) -> Int? {
+      
+      /// Returns true if the given coordinates are inside the region's grid bounds
+      func isValidCoordinate(_ coord: Coordinates) -> Bool {
+        return coord.row >= 0
+          && coord.column >= 0
+          && coord.row < grid.count
+          && coord.column < grid.first?.count ?? 0
+      }
+      
+      /// A* algorithm - broadcast variant
+      ///
+      /// The idea is that each step moves all the robots in the same way (if admissible).
+      /// The goal is centralized: all robots must reach their own shelter.
+      /// The cost function will be the number of instructions/steps.
+      /// The heuristic will be the max of all the robot's manhattan distances. This way we don't overestimate
+      /// the measurement and it remains admissible while also giving us a look at the worst case in any moment.
+      
+      
+      /// Returns the total distance in number of steps between all the pairs
+      func getDistance(pairs: [Coordinates: Coordinates]) -> Int? {
+        
+        struct Node: Comparable {
+          let coords: [Coordinates]
+          let cost: Int
+          let predictedCost: Int    // cost + heuristic
+          
+          static func < (lhs: Node, rhs: Node) -> Bool { lhs.predictedCost < rhs.predictedCost }
+        }
+        
+        // Array of all the robots' initial positions in pairs
+        let start: [Coordinates] = Array(pairs.keys)
+        // Array of all the shelters, in the same order as the robots above
+        let targets: [Coordinates] = start.map { pairs[$0]! }
+        
+        /// Single Heuristic function: Manhattan distance between robot and shelter
+
+        func singleHeuristic(_ a: Coordinates, _ b: Coordinates) -> Int {
+          return abs(a.row - b.row) + abs(a.column - b.column)
+        }
+        
+        /// Group Heuristic function
+        func heuristic(_ positions: [Coordinates]) -> Int {
+          return zip(positions, targets)
+            .map { singleHeuristic($0, $1) }
+            .max() ?? 0
+        }
+        
+        let offsets = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        
+        var frontier: Heap<Node> = Heap()
+        var bestCosts: [[Coordinates]: Int] = [start : 0]
+        frontier.insert(Node(coords: start, cost: 0, predictedCost: heuristic(start)))
+        
+        while let current = frontier.popMin() {
+          // Check if it's the target
+          if current.coords == targets { return current.cost }
+          
+          // Check if this Node was already seen with a better cost, skip in that case
+          if current.cost > bestCosts[current.coords, default: .max] { continue }
+          
+          for (dr, dc) in offsets {
+            let next = current.coords.map {
+              let nextCoord = Coordinates(row: $0.row + dr, column: $0.column + dc)
+              
+              // Check if that robot can take that step
+              if isValidCoordinate(nextCoord) {
+                // Check the tile
+                guard grid[nextCoord.row][nextCoord.column] != .crystal else { return $0 }
+                return nextCoord
+              } else {
+                // Outside of the grid
+                return $0
+              }
+            }
+            
+            // Can walk on it, add to the frontier
+            let cost = current.cost + 1
+            if cost < bestCosts[next, default: .max] {
+              // Better cost
+              bestCosts[next] = cost
+              frontier.insert(Node(coords: next, cost: cost, predictedCost: cost + heuristic(next)))
+            }
+          }
+        }
+        
+        // Frotienr empty and no cost -> No path
+        return nil
+      }
+
+      return getDistance(pairs: pairs)
     }
   }
 }
