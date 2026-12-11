@@ -28,7 +28,11 @@ struct Day11: AdventDay {
 
   // Replace this with your solution for the second part of the day's challenge.
   func part2() -> Any {
-    return 0
+    let program = program
+    let target = 2026
+    
+    return runReversed(program: program, target: target)
+      .reduce(0) { $0 + $1.count }
   }
   
   // MARK: Structs & Enums
@@ -132,6 +136,8 @@ struct Day11: AdventDay {
     }
   }
   
+  typealias Interval = ClosedRange<Int>
+
   // MARK: Functions
   
   /// Runs a program using the given value as the register's initial value,
@@ -144,5 +150,83 @@ struct Day11: AdventDay {
     }
     
     return acc
+  }
+  
+  /// Runs the program backwards and returns every initial value (as disjoint intervals)
+  /// that leads the program to output `target`
+  private func runReversed(program: [Instruction], target: Int) -> [Interval] {
+    
+    /// Returns the overlap of two intervals, or nil if they don't overlap
+    func intersect(_ a: Interval, _ b: Interval) -> Interval? {
+      let low = max(a.lowerBound, b.lowerBound)
+      let high = min(a.upperBound, b.upperBound)
+      
+      return low <= high ? low...high : nil
+    }
+    
+    /// Sorts the intervals and joins the ones that overlap or touch
+    func merge(_ intervals: [Interval]) -> [Interval] {
+      var merged: [Interval] = []
+      
+      for interval in intervals.sorted(by: { $0.lowerBound < $1.lowerBound }) {
+        if let last = merged.last, interval.lowerBound <= last.upperBound + 1 {
+          merged[merged.count - 1] = last.lowerBound...max(last.upperBound, interval.upperBound)
+        } else {
+          merged.append(interval)
+        }
+      }
+      
+      return merged
+    }
+    
+    /// Undoes one instruction: returns the values acc could have had before it,
+    /// given the values it can have after it
+    func runBackward(_ after: [Interval], through instruction: Instruction) -> [Interval] {
+      // Values of acc for which the instruction runs / gets skipped
+      let runsWhen: Interval
+      let skippedWhen: Interval?
+      
+      if let cond = instruction.conditionalExpression, let y = instruction.conditionalValue {
+        switch cond {
+        case .lessThan:
+          runsWhen = Int.min...(y - 1)
+          skippedWhen = y...Int.max
+        case .greaterThan:
+          runsWhen = (y + 1)...Int.max
+          skippedWhen = Int.min...y
+        }
+      } else {
+        runsWhen = Int.min...Int.max
+        skippedWhen = nil
+      }
+      
+      var result: [Interval] = []
+      for r in after {
+        // Branch 1: it ran, so undo the arithmetic
+        let undone: Interval
+        switch (instruction.left, instruction.type, instruction.right) {
+        case (.accumulator, .addition, .immediate(let x)):
+          undone = (r.lowerBound - x)...(r.upperBound - x)
+        case (.immediate(let x), .subtraction, .accumulator):
+          undone = (x - r.upperBound)...(x - r.lowerBound)
+        default:
+          fatalError("unexpected instruction")
+        }
+        if let i = intersect(undone, runsWhen) { result.append(i) }
+        
+        // Branch 2: it was skipped, so acc is unchanged
+        if let skippedWhen, let i = intersect(r, skippedWhen) { result.append(i) }
+      }
+      
+      return merge(result)
+    }
+    
+    var current: [Interval] = [target...target]
+    
+    for instruction in program.reversed() {
+      current = runBackward(current, through: instruction)
+    }
+    
+    return current
   }
 }
