@@ -25,7 +25,7 @@
 | 9  | [Day 9](https://adventofcode.com/2026/day/9)   | ⭐️ | ⭐️ | [Day09.swift](Sources/Day09.swift) |
 | 10 | [Day 10](https://adventofcode.com/2026/day/10) | ⭐️ | ⭐️ | [Day10.swift](Sources/Day10.swift) |
 | 11 | [Day 11](https://adventofcode.com/2026/day/11) | ⭐️ | ⭐️ | [Day11.swift](Sources/Day11.swift) |
-| 12 | [Day 12](https://adventofcode.com/2026/day/12) | ⬜ | ⬜ | — |
+| 12 | [Day 12](https://adventofcode.com/2026/day/12) | ⬜ | ⬜ | [Day12.swift](Sources/Day12.swift) |
 
 ⭐ = solved · ⬜ = not solved yet
 
